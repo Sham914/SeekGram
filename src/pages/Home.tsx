@@ -53,7 +53,7 @@ const Home = () => {
               to="/events"
               className="bg-[#191970] text-[#eac843] px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold hover:bg-[#191970]/90 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2 w-full sm:w-auto text-sm sm:text-base"
             >
-              <span>Explore Events →</span>
+              <span>Explore Events</span>
               <ArrowRight className="w-5 h-5" />
             </Link>
             <Link
