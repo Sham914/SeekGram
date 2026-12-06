@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/client';
-import type { AdminRole, College, Event, FileUpload, FlaggedReview } from '@/shared/types';
+import type { AdminRole, College, Event, FileUpload, FlaggedReview, KEAMRankData } from '@/shared/types';
 
 export const adminService = {
   async checkAdminStatus(userId: string) {

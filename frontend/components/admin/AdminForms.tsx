@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Save, Search, X, Upload, Image as ImageIcon } from 'lucide-react';
-import { College, Event, KEAMRankData, supabase } from '@/lib/supabase/client';
+import { College, Event, KEAMRankData, createClient } from '@/lib/supabase/client';
 import { useColleges } from '@/app/providers';
 
 // Match every word the user typed anywhere in the college name (case-insensitive)

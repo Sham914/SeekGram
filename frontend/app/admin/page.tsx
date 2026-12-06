@@ -480,7 +480,7 @@ const Admin = () => {
     try {
       setLoadingOperations(prev => ({ ...prev, createKEAM: true }));
       
-      const { error } = await adminService.createKEAMData(keamData);
+      const { error } = await adminService.createKEAMData(keamData as Omit<KEAMRankData, 'id'>);
       
       if (error) {
         alert('Failed to create KEAM data: ' + error.message);
