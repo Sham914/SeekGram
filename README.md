@@ -1,5 +1,5 @@
 
-[![💻 Built for educational purpose](https://img.shields.io/badge/Built%20for-educational_purpose-blueviolet?style=for-the-badge&label=%F0%9F%92%BBBuilt%20for&labelColor=turquoise&color=white)](https://tinkerhub.org/tinkerspace)
+[![💻 Built for educational purpose](https://img.shields.io/badge/Built%20for-educational_purpose-blueviolet?style=for-the-badge&label=%F0%9F%92%BBBuilt%20for&labelColor=turquoise&color=white)]
 
 
 # SeekGram - College Discovery Platform
@@ -8,7 +8,7 @@ A comprehensive college discovery and management platform built with React, Type
 
 
 ### Vercel Deployment
-1. Go to <https://seekgram.vercel.app> for running
+1. Go to (https://seekgram.vercel.app) for running
 
 
 ## �� Key Features
@@ -22,8 +22,8 @@ A comprehensive college discovery and management platform built with React, Type
 
 ## 🛠️ Technology Stack
 
-- **Frontend**: React 18, TypeScript, Vite
-- **Styling**: Tailwind CSS
+- **Frontend**: Next.js 15 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS v4, Shadcn UI
 - **Backend**: Supabase (PostgreSQL, Auth, Storage)
 - **Authentication**: Supabase Auth + Google OAuth
 - **Database**: PostgreSQL with Row Level Security
