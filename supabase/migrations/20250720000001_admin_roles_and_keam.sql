@@ -124,6 +124,8 @@ ALTER TABLE public.file_uploads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.flagged_reviews ENABLE ROW LEVEL SECURITY;
 
 -- Create policies for admin_roles
+DROP POLICY IF EXISTS "Admins can read admin roles" ON public.admin_roles;
+
 CREATE POLICY "Admins can read admin roles"
   ON public.admin_roles
   FOR SELECT
@@ -134,6 +136,8 @@ CREATE POLICY "Admins can read admin roles"
       WHERE ar.user_id = auth.uid() AND ar.is_active = true
     )
   );
+
+DROP POLICY IF EXISTS "Super admins can manage admin roles" ON public.admin_roles;
 
 CREATE POLICY "Super admins can manage admin roles"
   ON public.admin_roles
@@ -147,11 +151,15 @@ CREATE POLICY "Super admins can manage admin roles"
   );
 
 -- Create policies for keam_rank_data
+DROP POLICY IF EXISTS "Anyone can read KEAM rank data" ON public.keam_rank_data;
+
 CREATE POLICY "Anyone can read KEAM rank data"
   ON public.keam_rank_data
   FOR SELECT
   TO public
   USING (true);
+
+DROP POLICY IF EXISTS "Admins can manage KEAM rank data" ON public.keam_rank_data;
 
 CREATE POLICY "Admins can manage KEAM rank data"
   ON public.keam_rank_data
@@ -165,11 +173,15 @@ CREATE POLICY "Admins can manage KEAM rank data"
   );
 
 -- Create policies for keam_predictions
+DROP POLICY IF EXISTS "Users can read own predictions" ON public.keam_predictions;
+
 CREATE POLICY "Users can read own predictions"
   ON public.keam_predictions
   FOR SELECT
   TO authenticated
   USING (user_id = auth.uid() OR user_id IS NULL);
+
+DROP POLICY IF EXISTS "Users can create predictions" ON public.keam_predictions;
 
 CREATE POLICY "Users can create predictions"
   ON public.keam_predictions
@@ -178,6 +190,8 @@ CREATE POLICY "Users can create predictions"
   WITH CHECK (user_id = auth.uid() OR user_id IS NULL);
 
 -- Create policies for file_uploads
+DROP POLICY IF EXISTS "Admins can manage file uploads" ON public.file_uploads;
+
 CREATE POLICY "Admins can manage file uploads"
   ON public.file_uploads
   FOR ALL
@@ -190,6 +204,8 @@ CREATE POLICY "Admins can manage file uploads"
   );
 
 -- Create policies for flagged_reviews
+DROP POLICY IF EXISTS "Admins can read flagged reviews" ON public.flagged_reviews;
+
 CREATE POLICY "Admins can read flagged reviews"
   ON public.flagged_reviews
   FOR SELECT
@@ -201,11 +217,15 @@ CREATE POLICY "Admins can read flagged reviews"
     )
   );
 
+DROP POLICY IF EXISTS "Users can flag reviews" ON public.flagged_reviews;
+
 CREATE POLICY "Users can flag reviews"
   ON public.flagged_reviews
   FOR INSERT
   TO authenticated
   WITH CHECK (flagged_by = auth.uid());
+
+DROP POLICY IF EXISTS "Admins can manage flagged reviews" ON public.flagged_reviews;
 
 CREATE POLICY "Admins can manage flagged reviews"
   ON public.flagged_reviews
@@ -232,6 +252,8 @@ CREATE INDEX IF NOT EXISTS idx_flagged_reviews_status ON public.flagged_reviews(
 CREATE INDEX IF NOT EXISTS idx_flagged_reviews_review_id ON public.flagged_reviews(review_id);
 
 -- Create trigger for updating updated_at on admin_roles
+DROP TRIGGER IF EXISTS update_admin_roles_updated_at ON public.admin_roles;
+
 CREATE TRIGGER update_admin_roles_updated_at
     BEFORE UPDATE ON public.admin_roles
     FOR EACH ROW
@@ -317,7 +339,8 @@ INSERT INTO public.keam_rank_data (year, college_code, college_name, course_name
 (2023, 'NITC', 'National Institute of Technology Calicut', 'Electronics & Communication', 'General', 160, 120, 120),
 (2023, 'NITC', 'National Institute of Technology Calicut', 'Electronics & Communication', 'OBC', 480, 30, 30),
 (2023, 'NITC', 'National Institute of Technology Calicut', 'Electronics & Communication', 'SC', 1350, 18, 18),
-(2023, 'NITC', 'National Institute of Technology Calicut', 'Electronics & Communication', 'ST', 2300, 12, 12);
+(2023, 'NITC', 'National Institute of Technology Calicut', 'Electronics & Communication', 'ST', 2300, 12, 12)
+ON CONFLICT DO NOTHING;
 
 -- Create function to check if user is admin
 CREATE OR REPLACE FUNCTION is_admin(user_uuid uuid DEFAULT auth.uid())

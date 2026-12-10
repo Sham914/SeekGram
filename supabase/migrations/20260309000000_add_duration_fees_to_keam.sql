@@ -8,6 +8,8 @@ ALTER TABLE public.keam_rank_data
 -- and never replaced, leaving no INSERT/UPDATE/DELETE policy (admin guard is app-layer).
 DROP POLICY IF EXISTS "Authenticated users can manage KEAM rank data" ON public.keam_rank_data;
 
+DROP POLICY IF EXISTS "Authenticated users can manage KEAM rank data" ON public.keam_rank_data;
+
 CREATE POLICY "Authenticated users can manage KEAM rank data"
   ON public.keam_rank_data
   FOR ALL

@@ -63,6 +63,10 @@ CREATE TABLE IF NOT EXISTS colleges (
 -- Enable RLS
 ALTER TABLE colleges ENABLE ROW LEVEL SECURITY;
 
+-- Drop existing policies if they exist
+DROP POLICY IF EXISTS "Allow public read access to colleges" ON colleges;
+DROP POLICY IF EXISTS "Allow authenticated users full access to colleges" ON colleges;
+
 -- Create policies
 CREATE POLICY "Allow public read access to colleges"
   ON colleges
@@ -76,12 +80,12 @@ CREATE POLICY "Allow authenticated users full access to colleges"
   TO authenticated
   USING (true);
 
--- Create index for better performance
+-- CREATE INDEX IF NOT EXISTS for better performance
 CREATE INDEX IF NOT EXISTS idx_colleges_type ON colleges(type);
 CREATE INDEX IF NOT EXISTS idx_colleges_location ON colleges(location);
 CREATE INDEX IF NOT EXISTS idx_colleges_rating ON colleges(rating DESC);
 
--- Insert college data from the Excel file
+-- Insert college data from the Excel file (skip if already exists)
 INSERT INTO colleges (college_code, name, type, location, website, description, established_year, affiliation, courses_offered, facilities, rating, total_seats, fees_range, placement_percentage, contact_phone, contact_email, address, image_url) VALUES
 
 -- Government Colleges
@@ -159,7 +163,8 @@ INSERT INTO colleges (college_code, name, type, location, website, description, 
 ('KMCT', 'KMCT College of Engineering', 'Private', 'Kozhikode', 'https://kmct.edu.in', 'Private engineering college with modern infrastructure and industry-oriented curriculum.', 2002, 'Kerala Technological University', 
 '["Computer Science Engineering", "Electronics & Communication", "Mechanical Engineering", "Civil Engineering", "Electrical Engineering"]'::jsonb,
 '["Library", "Computer Labs", "Workshops", "Hostels", "Sports Complex", "Cafeteria"]'::jsonb,
-3.8, 600, '₹82,000/year', 71.2, '+91 495 2289999', 'principal@kmct.edu.in', 'Manassery, Mukkam, Kozhikode, Kerala 673602', 'https://images.pexels.com/photos/1454360/pexels-photo-1454360.jpeg?auto=compress&cs=tinysrgb&w=800');
+3.8, 600, '₹82,000/year', 71.2, '+91 495 2289999', 'principal@kmct.edu.in', 'Manassery, Mukkam, Kozhikode, Kerala 673602', 'https://images.pexels.com/photos/1454360/pexels-photo-1454360.jpeg?auto=compress&cs=tinysrgb&w=800')
+ON CONFLICT (college_code) DO NOTHING;
 
 -- Create function to update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -169,6 +174,9 @@ BEGIN
     RETURN NEW;
 END;
 $$ language 'plpgsql';
+
+-- Drop trigger if exists before creating
+DROP TRIGGER IF EXISTS update_colleges_updated_at ON colleges;
 
 -- Create trigger to automatically update updated_at
 CREATE TRIGGER update_colleges_updated_at 

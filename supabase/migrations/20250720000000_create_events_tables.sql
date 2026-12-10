@@ -132,17 +132,23 @@ ALTER TABLE public.event_sponsors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.event_registrations ENABLE ROW LEVEL SECURITY;
 
 -- Create policies for events table
+DROP POLICY IF EXISTS "Anyone can read events" ON public.events;
+
 CREATE POLICY "Anyone can read events"
   ON public.events
   FOR SELECT
   TO public
   USING (true);
 
+DROP POLICY IF EXISTS "Authenticated users can create events" ON public.events;
+
 CREATE POLICY "Authenticated users can create events"
   ON public.events
   FOR INSERT
   TO authenticated
   WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Event organizers can update events" ON public.events;
 
 CREATE POLICY "Event organizers can update events"
   ON public.events
@@ -151,11 +157,15 @@ CREATE POLICY "Event organizers can update events"
   USING (true);
 
 -- Create policies for event_speakers table
+DROP POLICY IF EXISTS "Anyone can read event speakers" ON public.event_speakers;
+
 CREATE POLICY "Anyone can read event speakers"
   ON public.event_speakers
   FOR SELECT
   TO public
   USING (true);
+
+DROP POLICY IF EXISTS "Authenticated users can manage event speakers" ON public.event_speakers;
 
 CREATE POLICY "Authenticated users can manage event speakers"
   ON public.event_speakers
@@ -164,11 +174,15 @@ CREATE POLICY "Authenticated users can manage event speakers"
   USING (true);
 
 -- Create policies for event_agenda table
+DROP POLICY IF EXISTS "Anyone can read event agenda" ON public.event_agenda;
+
 CREATE POLICY "Anyone can read event agenda"
   ON public.event_agenda
   FOR SELECT
   TO public
   USING (true);
+
+DROP POLICY IF EXISTS "Authenticated users can manage event agenda" ON public.event_agenda;
 
 CREATE POLICY "Authenticated users can manage event agenda"
   ON public.event_agenda
@@ -177,11 +191,15 @@ CREATE POLICY "Authenticated users can manage event agenda"
   USING (true);
 
 -- Create policies for event_sponsors table
+DROP POLICY IF EXISTS "Anyone can read event sponsors" ON public.event_sponsors;
+
 CREATE POLICY "Anyone can read event sponsors"
   ON public.event_sponsors
   FOR SELECT
   TO public
   USING (true);
+
+DROP POLICY IF EXISTS "Authenticated users can manage event sponsors" ON public.event_sponsors;
 
 CREATE POLICY "Authenticated users can manage event sponsors"
   ON public.event_sponsors
@@ -190,17 +208,23 @@ CREATE POLICY "Authenticated users can manage event sponsors"
   USING (true);
 
 -- Create policies for event_registrations table
+DROP POLICY IF EXISTS "Users can read own registrations" ON public.event_registrations;
+
 CREATE POLICY "Users can read own registrations"
   ON public.event_registrations
   FOR SELECT
   TO authenticated
   USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can create own registrations" ON public.event_registrations;
+
 CREATE POLICY "Users can create own registrations"
   ON public.event_registrations
   FOR INSERT
   TO authenticated
   WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can update own registrations" ON public.event_registrations;
 
 CREATE POLICY "Users can update own registrations"
   ON public.event_registrations
@@ -222,6 +246,8 @@ CREATE INDEX IF NOT EXISTS idx_event_registrations_event_id ON public.event_regi
 CREATE INDEX IF NOT EXISTS idx_event_registrations_user_id ON public.event_registrations(user_id);
 
 -- Create trigger for updating updated_at on events table
+DROP TRIGGER IF EXISTS update_events_updated_at ON public.events;
+
 CREATE TRIGGER update_events_updated_at
     BEFORE UPDATE ON public.events
     FOR EACH ROW
@@ -550,6 +576,8 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Create trigger to automatically update attendees count
+DROP TRIGGER IF EXISTS update_event_attendees_trigger ON public.event_registrations;
+
 CREATE TRIGGER update_event_attendees_trigger
   AFTER INSERT OR DELETE ON public.event_registrations
   FOR EACH ROW

@@ -48,6 +48,7 @@ $$ language 'plpgsql';
 
 -- Ensure the trigger exists
 DROP TRIGGER IF EXISTS update_colleges_updated_at ON public.colleges;
+
 CREATE TRIGGER update_colleges_updated_at 
     BEFORE UPDATE ON public.colleges 
     FOR EACH ROW 

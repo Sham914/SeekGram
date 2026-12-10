@@ -41,16 +41,35 @@ CREATE TABLE IF NOT EXISTS public.reviews (
     ON DELETE CASCADE
 );
 
--- Add foreign key from user_profiles to auth.users
-ALTER TABLE public.user_profiles
-ADD CONSTRAINT fk_user_profiles_auth_users
-  FOREIGN KEY (user_id)
-  REFERENCES auth.users(id)
-  ON DELETE CASCADE;
+-- Add foreign key from user_profiles to auth.users (critical for security)
+-- This ensures referential integrity and cascade deletion
+DO $$ 
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint 
+    WHERE conname = 'fk_user_profiles_auth_users' 
+    AND conrelid = 'public.user_profiles'::regclass
+  ) THEN
+    ALTER TABLE public.user_profiles
+    ADD CONSTRAINT fk_user_profiles_auth_users
+      FOREIGN KEY (user_id)
+      REFERENCES auth.users(id)
+      ON DELETE CASCADE;
+  END IF;
+END $$;
 
 -- Enable RLS
 ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+
+-- Drop existing policies if they exist
+DROP POLICY IF EXISTS "Users can read own profile" ON public.user_profiles;
+DROP POLICY IF EXISTS "Users can create own profile" ON public.user_profiles;
+DROP POLICY IF EXISTS "Users can update own profile" ON public.user_profiles;
+DROP POLICY IF EXISTS "Anyone can read reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Authenticated users can create reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Users can update own reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Users can delete own reviews" ON public.reviews;
 
 -- Create policies for user_profiles
 CREATE POLICY "Users can read own profile"
@@ -114,6 +133,8 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS update_user_profiles_updated_at ON public.user_profiles;
 
 CREATE TRIGGER update_user_profiles_updated_at
     BEFORE UPDATE ON public.user_profiles
