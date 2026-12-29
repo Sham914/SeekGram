@@ -11,18 +11,18 @@ import {
   Filter
 } from 'lucide-react';
 import { useAuth } from '@/app/providers';
-import { 
+import type { 
   AdminRole,
   College,
   Event,
   KEAMRankData,
   FileUpload,
   FlaggedReview
-} from '@/lib/supabase/client';
+} from '@/shared/types';
 import { adminService } from '@/lib/services/admin';
 import { CollegeForm, EventForm, KEAMForm } from '@/components/admin/AdminForms';
 import { useKEAM } from '@/app/providers';
-import { reviewService } from '@/lib/supabase/client';
+import { reviewService } from '@/lib/services/reviews';
 import { useReviews } from '@/app/providers';
 import { useColleges } from '@/app/providers';
 import { useEvents } from '@/app/providers';

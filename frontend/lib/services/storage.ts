@@ -1,4 +1,4 @@
-import { supabase } from '../supabase/client';
+import { createClient } from '@/lib/supabase/client';
 
 export interface UploadResult {
   path: string;
@@ -92,6 +92,7 @@ export async function uploadFile(
   const filePath = generateFilePath(file, options.folder);
 
   // Upload to storage
+  const supabase = createClient();
   const { data, error } = await supabase.storage
     .from(options.bucket)
     .upload(filePath, file, {
@@ -133,6 +134,7 @@ export async function deleteFile(
   bucket: string,
   path: string
 ): Promise<void> {
+  const supabase = createClient();
   const { error } = await supabase.storage.from(bucket).remove([path]);
 
   if (error) {
@@ -147,6 +149,7 @@ export async function deleteFiles(
   bucket: string,
   paths: string[]
 ): Promise<void> {
+  const supabase = createClient();
   const { error } = await supabase.storage.from(bucket).remove(paths);
 
   if (error) {
@@ -158,6 +161,7 @@ export async function deleteFiles(
  * Get file URL
  */
 export function getFileUrl(bucket: string, path: string): string {
+  const supabase = createClient();
   const {
     data: { publicUrl },
   } = supabase.storage.from(bucket).getPublicUrl(path);

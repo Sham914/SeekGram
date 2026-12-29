@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/app/providers';
-import { profileService, UserProfile } from '@/lib/supabase/client';
+import { profileService } from '@/lib/services/profile';
 import { createClient } from '@/lib/supabase/client';
+import type { UserProfile } from '@/shared/types';
 import { 
   User, Mail, Phone, MapPin, Edit, Save, X, Calendar, 
   GraduationCap, Briefcase, Shield, Star, Award, 

@@ -29,28 +29,41 @@ const Header = () => {
       if (user?.id) {
         try {
           // Fetch user profile
-          const { data: profile } = await supabase
+          const { data: profile, error: profileError } = await supabase
             .from('user_profiles')
             .select('full_name')
             .eq('user_id', user.id)
             .single();
 
-          if (profile?.full_name) {
+          if (profileError) {
+            console.error('Error fetching profile:', profileError);
+          } else if (profile?.full_name) {
             setUserFullName(profile.full_name);
           }
 
           // Check admin status
-          const { data: adminData } = await supabase
+          const { data: adminData, error: adminError } = await supabase
             .from('admin_roles')
             .select('*')
             .eq('user_id', user.id)
             .eq('is_active', true)
-            .single();
+            .maybeSingle(); // Use maybeSingle to avoid error if no row exists
 
-          setIsAdmin(!!adminData);
+          if (adminError) {
+            console.error('Error checking admin status:', adminError);
+            setIsAdmin(false);
+          } else {
+            setIsAdmin(!!adminData);
+            if (adminData) {
+              console.log('✅ Admin access granted:', adminData.role);
+            }
+          }
         } catch (error) {
           console.error('Error fetching user data:', error);
+          setIsAdmin(false);
         }
+      } else {
+        setIsAdmin(false);
       }
     };
 

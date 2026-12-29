@@ -10,7 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/app/providers';
-import { profileService } from '@/lib/supabase/client';
+import { profileService } from '@/lib/services/profile';
+import type { UserProfile } from '@/shared/types';
 
 const CompleteProfile = () => {
   const router = useRouter();

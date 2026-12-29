@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 import { Calculator, TrendingUp, Target, Award, ArrowRight } from 'lucide-react';
-import { keamService } from '@/lib/supabase/client';
+import { keamService } from '@/lib/services/keam';
+import type { KEAMRankData } from '@/shared/types';
 
 const KEAMPredictor = () => {
   const router = useRouter();
